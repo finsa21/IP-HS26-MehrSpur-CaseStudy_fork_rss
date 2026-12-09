@@ -132,7 +132,7 @@ PLAN_DEFINITIONS = {
         "tunnel": {"type": "fixed", "opening_year": 10},
     },
     "staged2": {
-        "name": "Staged 2", # fixed rollout at the median trigger openings of the flexible plan (Notebook 04, Section 5.5)
+        "name": "Staged 2", # late fixed rollout: both stages around mid-horizon (Year 20/21); not the adaptive medians (Year 7/11)
         "initial_packages": [],
         "stations": {"type": "fixed", "opening_year": 20},
         "tunnel": {"type": "fixed", "opening_year": 21},
