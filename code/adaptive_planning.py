@@ -42,10 +42,11 @@ from additional import uncertainty as uc
 #   - Persistence: consecutive years the threshold must be exceeded before deciding
 #   - Lead time: construction/implementation duration from decision to opening
 #
-# MehrSpur monitors daily passenger-trips through parameters.SECTION, summed
-# across the configured directions. The count includes modeled passengers and
-# the optional supplementary cohort. It is distinct from all municipal-corridor
-# PT trips and from the comfort-capacity thresholds used to price crowding.
+# Cycling highway Limmattal: the rules below match TRIGGER_OVERRIDES in
+# notebooks/04_adaptive_planning.ipynb, so a clean run without the notebook
+# uses the same adaptive plan. Keep both places in sync when changing a rule.
+#   Trigger 1 (Stage 1, Altstetten-Schlieren): PT share of trips > 0.20
+#   Trigger 2 (Stage 2, Schlieren-Dietikon):   total demand > 240 Mio. trips/yr
 # Both rules use the previous year's observations and operate independently.
 # Either package can be built first, or both can be under construction together.
 
@@ -66,25 +67,25 @@ SIGNPOSTS = {
     "bike_trips": {"label": "Peak-hour bike demand", "unit": "trips/peak hour"},
     "bike_share": {"label": "Bike share of passenger-kilometres", "unit": "PKM share (0-1)"},
     "bike_share_trips": {"label": "Bike share of trips", "unit": "trip share (0-1)"},
+    "total_demand": {"label": "Total corridor demand (all modes)", "unit": "person-trips/year"},
 }
 
 DEFAULT_TRIGGERS = {
-    # Trigger 1: Section demand -> package 1 (local stations and access)
+    # Trigger 1: PT share of trips -> package 1 (Stage 1, Altstetten-Schlieren)
+    # Year-1 value 0.228, so the threshold is met from the first observations.
     "trigger1": {
         "signpost":        "pt_share_trips",
         "threshold":       0.20,
         "persistence":     2,       # Consecutive years above threshold
-        "lead_time":       4,       # Years of planning and station civil works
+        "lead_time":       4,       # Years of planning and construction
     },
-    # Trigger 2: The same section count -> package 2 (Brüttenertunnel)
-    # An absolute daily count keeps the signpost comparable when stations add
-    # capacity. The action threshold is separate from comfort capacity.
+    # Trigger 2: Total demand -> package 2 (Stage 2, Schlieren-Dietikon)
+    # Annual person-trips of all four modes; Year 1: 235.2 Mio. (+2 % = 240 Mio.).
     "trigger2": {
         "signpost":        "total_demand",
         "threshold":       240_000_000,
         "persistence":     2,
-        # Years of tunnel planning and construction after the decision.
-        "lead_time":       4,
+        "lead_time":       4,       # Years of planning and construction
     }
 }
 
@@ -106,7 +107,7 @@ DEFAULT_TRIGGERS = {
 # Fixed years must fall within 1..N_YEARS. Trigger decisions use the previous
 # year's observation; opening occurs in decision year + lead_time.
 # Construction emissions are spread across that lead time, before opening.
-# Fixed/initial packages use the matching DEFAULT_TRIGGERS lead time (6/10 years)
+# Fixed/initial packages use the matching DEFAULT_TRIGGERS lead time (4/4 years)
 # unless their fixed rule specifies lead_time. Pre-horizon emissions are booked
 # at time zero, the start of Year 1, using its carbon price.
 # Costs come from parameters.py; physical effects and asset lives from stages.py.
